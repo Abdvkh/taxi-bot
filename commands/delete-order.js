@@ -57,6 +57,7 @@ Api.sendMessage({
   )} -ning so'rovi yopildi, rahmat!`,
   parse_mode: "markdown",
 });
+Libs.Stats.increment("ordersClosed");
 
 function showAlert(text) {
   Api.answerCallbackQuery({

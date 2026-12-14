@@ -34,3 +34,11 @@ if (orderLink && orderLink[1] === "loc") {
 } else {
   Bot.run({ command: "ask-where-from" });
 }
+
+if (orderLink || oldLocation || oldContact) {
+  Libs.Stats.increment("linkOpens");
+}
+if (!User.getProperty("countedInStats")) {
+  User.setProperty("countedInStats", true, "boolean");
+  Libs.Stats.increment("users");
+}

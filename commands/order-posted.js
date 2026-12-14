@@ -36,3 +36,4 @@ Api.sendMessage({
   text: "✅Qabul qilindi, javob kuting",
   reply_markup: createFromText([["🙋‍♂️Taksi kerak!"]]),
 });
+Libs.Stats.increment("ordersPosted");
