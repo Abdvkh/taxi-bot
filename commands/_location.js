@@ -7,6 +7,7 @@
   answer: 
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 if (!params) {
@@ -15,7 +16,7 @@ if (!params) {
 
 const order = Bot.getProperty(Libs.Taxi.order.propertyName(params));
 
-if (order) {
+if (order && order.location) {
   Api.sendLocation(order.location);
 } else {
   Bot.sendMessage("Bu so'rov topilmadi yoki yopilgan");

@@ -4,13 +4,8 @@
   need_reply: false
   auto_retry_time: 
   folder: 
-
-  <<ANSWER
-    Git import completed
-  ANSWER
-
-  <<KEYBOARD
-
-  KEYBOARD
+  answer: Git import completed
+  keyboard: 
   aliases: 
+  group: 
 CMD*/

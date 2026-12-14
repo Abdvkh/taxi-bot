@@ -4,18 +4,14 @@
   need_reply: false
   auto_retry_time: 
   folder: 
-
-  <<ANSWER
-
-  ANSWER
-
-  <<KEYBOARD
-
-  KEYBOARD
+  answer: 
+  keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 const ADMIN_ID = 469750202;
+const GROUP_ID = -1001861709110;
 
 if (!params || !request || !request.data || !request.message) {
   return;
@@ -38,16 +34,24 @@ if (!permittedList.includes(String(request.from.id))) {
   return;
 }
 
-const chatId = request.message.chat.id;
+const pressedInGroup = String(request.message.chat.id) === String(GROUP_ID);
+const groupMessageId = pressedInGroup
+  ? request.message.message_id
+  : order.groupMessageId;
 
 Bot.deleteProp(propertyName);
 Api.answerCallbackQuery({ callback_query_id: request.id });
-Api.deleteMessage({
-  chat_id: chatId,
-  message_id: request.message.message_id,
-});
+if (groupMessageId) {
+  Api.deleteMessage({ chat_id: GROUP_ID, message_id: groupMessageId });
+}
+if (!pressedInGroup) {
+  Api.deleteMessage({
+    chat_id: request.message.chat.id,
+    message_id: request.message.message_id,
+  });
+}
 Api.sendMessage({
-  chat_id: chatId,
+  chat_id: GROUP_ID,
   text: `✅${Libs.commonLib.getLinkFor(
     order.owner
   )} -ning so'rovi yopildi, rahmat!`,

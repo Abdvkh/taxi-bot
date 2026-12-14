@@ -4,12 +4,10 @@
   need_reply: true
   auto_retry_time: 
   folder: 
-
-  <<ANSWER
-
-  ANSWER
+  answer: 
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 User.setProperty("location", request.location, "json");
