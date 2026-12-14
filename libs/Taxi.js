@@ -19,18 +19,8 @@ function createOrder(options) {
   return new Order(options);
 }
 
-function createOrderId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
-}
-
-function getOrderPropertyName(orderId) {
-  return `order:${orderId}`;
-}
-
 publish({
   order: {
     create: createOrder,
-    createId: createOrderId,
-    propertyName: getOrderPropertyName,
   },
 });

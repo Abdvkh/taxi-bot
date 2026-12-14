@@ -7,6 +7,7 @@
   answer: ❓Nechi kishi
   keyboard: 1,2,3,4,\n🔙Boshqatdan
   aliases: 
+  group: 
 CMD*/
 
 const { createFromText } = Libs.ReplyMarkupHelper.keyboardFactory;

@@ -7,16 +7,14 @@
   answer: 
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
-if (!params) {
-  return;
-}
+if (params) {
+  const [first_name, phone_number] = params.split(" ");
 
-const order = Bot.getProperty(Libs.Taxi.order.propertyName(params));
-
-if (order) {
-  Api.sendContact(order.contact);
-} else {
-  Bot.sendMessage("Bu so'rov topilmadi yoki yopilgan");
+  Api.sendContact({
+    first_name,
+    phone_number,
+  });
 }
