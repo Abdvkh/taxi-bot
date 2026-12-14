@@ -9,10 +9,14 @@
   aliases: 
 CMD*/
 
-if (params) {
-  const [longitude, latitude] = params.split(" ");
-  Api.sendLocation({
-    longitude: longitude.replace("_", "."),
-    latitude: latitude.replace("_", "."),
-  });
+if (!params) {
+  return;
+}
+
+const order = Bot.getProperty(Libs.Taxi.order.propertyName(params));
+
+if (order) {
+  Api.sendLocation(order.location);
+} else {
+  Bot.sendMessage("Bu so'rov topilmadi yoki yopilgan");
 }

@@ -9,11 +9,14 @@
   aliases: 
 CMD*/
 
-if (params) {
-  const [first_name, phone_number] = params.split(" ");
+if (!params) {
+  return;
+}
 
-  Api.sendContact({
-    first_name,
-    phone_number,
-  });
+const order = Bot.getProperty(Libs.Taxi.order.propertyName(params));
+
+if (order) {
+  Api.sendContact(order.contact);
+} else {
+  Bot.sendMessage("Bu so'rov topilmadi yoki yopilgan");
 }
