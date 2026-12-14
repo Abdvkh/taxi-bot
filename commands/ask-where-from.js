@@ -7,6 +7,7 @@
   answer: ❓Qayerdan
   keyboard: Toshkentdan -> Angrenga🏞\n, Angrendan -> Toshkentga🏙\n, Angrendan(Borib-Kelish)🔁\n, Toshkentdan(Borib-Kelish)🔁
   aliases: 🔙boshqatdan, 🙋‍♂️taksi kerak, 🙋‍♂️taksi kerak!
+  group: 
 CMD*/
 
 const { create, RequestLocationButton } =

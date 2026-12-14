@@ -1,91 +1,74 @@
 /*CMD
   command: /send
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
   folder: 
-  answer: 
-  keyboard: 
+  answer: ✅Qabul qilindi, javob kuting
+  keyboard: 🙋‍♂️Taksi kerak!
   aliases: 📤jonatish
+  group: 
 CMD*/
 
-const { create: createOrder, createId, propertyName } = Libs.Taxi.order;
+const { create: createOrder } = Libs.Taxi.order;
 const { create: createInlineKeyboard, Button } =
   Libs.ReplyMarkupHelper.inlineKeyboardFactory;
 
-const ADMIN_ID = 469750202;
-const GROUP_ID = -1001861709110;
+const { longitude, latitude } = User.getProperty("location") || {longitude: "", latitude: ""};
+const { first_name, phone_number } = User.getProperty("contact");
 
-const whereFrom = User.getProperty("whereFrom");
-const time = User.getProperty("time");
-const passengersCount = User.getProperty("passengersCount");
-const { longitude, latitude } = User.getProperty("location") || {};
-const { first_name, phone_number } = User.getProperty("contact") || {};
-const phoneMatch = String(phone_number).match(/998[0-9]{9}/);
+const admin = 469750202;
+const group = -1001861709110;
+const mapZoomRate = 15;
+const googleMapsButton = Button('Google Map', { web_app: { url: `https://maps.google.com/maps?q=${latitude},${longitude}&z=${mapZoomRate}&output=embded` } });;
+const yandexMapsButton = Button('Yandex Map', { web_app: { url: `https://yandex.com/maps/?ll=${latitude},${longitude}&mode=whatshere&whatshere[point]=${latitude},${longitude}&whatshere[zoom]=${mapZoomRate}&z=${mapZoomRate}` } });
 
-if (
-  !whereFrom ||
-  !time ||
-  !passengersCount ||
-  !longitude ||
-  !latitude ||
-  !phoneMatch
-) {
-  Bot.sendKeyboard(
-    "🔙Boshqatdan",
-    "⛔️Malumotlar to'liq emas, iltimos boshqatdan to'ldiring"
-  );
-  return;
-}
-
-const phoneNumber = phoneMatch[0];
-const orderId = createId();
 const order = createOrder({
   fromUser: user,
-  whereFrom,
-  time,
-  passengersCount,
-  phoneNumber,
+  whereFrom: User.getProperty("whereFrom"),
+  time: User.getProperty("time"),
+  passengersCount: User.getProperty("passengersCount"),
+  phoneNumber: phone_number,
 });
+const keyboard = [
+  [
+    Button("Topildi (so'rovni o'chirish)", {
+      url: getTaxiConfirmationLink(user.telegramid),
+    }),
+  ],
+  [Button("Joyni olish", { url: getLocationLink(longitude, latitude) })],
+  [
+    Button("Raqamni olish", {
+      url: getPhoneNumberLink(first_name, phone_number),
+    }),
+  ],
+];
 const body = {
   text: order.toString(),
   parse_mode: "markdown",
 };
 
-Bot.setProperty(
-  propertyName(orderId),
-  {
-    owner: {
-      telegramid: user.telegramid,
-      username: user.username,
-      first_name: user.first_name,
-      last_name: user.last_name,
-    },
-    location: { longitude, latitude },
-    contact: { first_name, phone_number: phoneNumber },
-  },
-  "json"
-);
-
 Api.sendMessage({ ...body });
-Api.sendMessage({ chat_id: ADMIN_ID, ...body });
+Api.sendMessage({ chat_id: admin, ...body, reply_markup: createInlineKeyboard([...keyboard, [ googleMapsButton, yandexMapsButton ] ]) });
 Api.sendMessage({
   ...body,
-  chat_id: GROUP_ID,
-  reply_markup: createInlineKeyboard([
-    [
-      Button("Topildi (so'rovni o'chirish)", {
-        callback_data: `delete-order ${orderId}`,
-      }),
-    ],
-    [Button("Joyni olish", { url: getOrderLink("loc") })],
-    [Button("Raqamni olish", { url: getOrderLink("ph") })],
-  ]),
-  on_result: "order-posted",
-  on_error: "order-failed",
-  bb_options: { orderId, ownerId: user.telegramid },
+  chat_id: group,
+  reply_markup: createInlineKeyboard(keyboard),
 });
 
-function getOrderLink(type) {
-  return `https://t.me/angrentaxibot?start=${type}_${orderId}`;
+function getTaxiConfirmationLink(requestOwnerID) {
+  return `https://t.me/angrentaxibot?start=close${requestOwnerID}`;
+}
+
+function getLocationLink(longitude, latitude) {
+  const parsedLongitude = longitude.toString().replace(".", "_");
+  const parsedLatitude = latitude.toString().replace(".", "_");
+
+  return `https://t.me/angrentaxibot?start=l${parsedLongitude}-${parsedLatitude}`;
+}
+
+function getPhoneNumberLink(first_name, phone_number) {
+  const parsedFirstName = first_name.replace(" ", "");
+
+  return `https://t.me/angrentaxibot?start=ph${parsedFirstName}-${phone_number}`;
 }
