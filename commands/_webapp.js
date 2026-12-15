@@ -22,9 +22,18 @@ const { create: createInlineKeyboard, Button } =
 
 Api.sendMessage({
   chat_id: GROUP_ID,
-  text: "🚀Yangilik! Endi taksini ilovamiz orqali ham buyurtma qilishingiz mumkin.\n\nPastdagi tugmani bosing👇",
+  text: [
+    "🚀Yangilik! Endi taksini ilovamiz orqali ham buyurtma qilishingiz mumkin.",
+    "Avvalgidek bot orqali ham buyurtma bersa bo'ladi: @angrentaxibot ga shaxsiy chatda /start yuboring yoki «🙋‍♂️Taksi kerak!» tugmasini bosing.",
+    "Pastdagi tugmalardan birini tanlang👇",
+  ].join("\n\n"),
   reply_markup: createInlineKeyboard([
-    // NOTE: Telegram rejects web_app buttons in groups, so this must stay a t.me link
+    // NOTE: Telegram rejects web_app, location and contact buttons in groups, so these must stay t.me links
     [Button("🚕Ilovani ochish", { url: "https://t.me/angrentaxibot?startapp" })],
+    [
+      Button("🙋‍♂️Taksi kerak!", {
+        url: "https://t.me/angrentaxibot?start=order",
+      }),
+    ],
   ]),
 });
